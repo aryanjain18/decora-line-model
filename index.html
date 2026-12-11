@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Your panel line as an exhibition model">
+<meta property="og:description" content="A first 3D look at your panel finishing line as a 1:30 exhibition table model. Turn it, tap a station, switch to table view.">
+<title>Your panel line as an exhibition model</title>
+<meta name="claude:search" content="Interactive 3D demo model of a panel finishing production line, from infeed stack through gantry loader, dust cleaner, roller coaters, UV curing and unloader. Rotate, zoom and click each station to fly to it and read what it does. Industrial look with white machines, yellow gantries and moving boards, like a miniature exhibition model. Includes an exhibition table view under an acrylic cover, and how the final model gets made.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a freelancer's working demo for a manufacturer: plain, factual, confident
+   IDEA the exhibition table model itself: a miniature line under lights you walk around
+   PICTURE the live 3D line filling the first screen, boards travelling through it
+   COLOUR machine white, PURETE blue, gantry yellow accent on graphite floor
+   TYPE Barlow Condensed 700 display + Barlow text
+   LAYOUT title and facts on top, 3D stage full width, station strip and notes below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#15171a);--ink:light-dark(#191b1e,#ecedee);--mute:light-dark(#5a6068,#a5abb2);--line:light-dark(#d6d8db,#2f3338);--panel:light-dark(#ffffff,#1e2125);--stage:light-dark(#dfe1e3,#202328);--yel:#f0bf00;--blue:light-dark(#1f4fa8,#7aa2f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding:clamp(22px,3.4vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#1b1d20;color:#fff;border-bottom:5px solid var(--yel)}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{color:#c9cdd2;font-size:17px;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:12px}
+.facts div{border-top:3px solid var(--yel);padding-top:6px}
+.facts b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.facts span{font-size:14px;color:#b9bec4}
+.stagewrap{background:var(--stage);border-bottom:1px solid var(--line)}
+.stage{position:relative;height:min(68vh,640px);min-height:360px;max-width:1600px;margin:0 auto}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);background:#1b1d20e6;color:#fff;font:600 13px/1.2 Barlow,sans-serif;padding:4px 8px;border-left:3px solid var(--yel);white-space:nowrap}
+.tag.num{padding:3px 7px}
+.tag.on{background:var(--yel);color:#1b1d20}
+.hud{display:flex;gap:8px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:12px max(5vw,16px)}
+.hud button,.chip{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.hud button:focus-visible,.chip:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hint{position:absolute;right:12px;bottom:14px;font-size:13px;color:var(--mute);background:var(--panel);padding:4px 8px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px}
+.chip i{font-style:normal;font:700 18px "Barlow Condensed",sans-serif;color:var(--blue)}
+.chip[aria-pressed=true]{background:var(--yel);color:#1b1d20;border-color:var(--yel)}
+.chip[aria-pressed=true] i{color:#1b1d20}
+.info{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.card{background:var(--panel);border-top:4px solid var(--ink);padding:16px 18px}
+.card.y{border-top-color:var(--yel)}
+.seen{font-size:14px;color:var(--mute)}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.by{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:#b9bec4;margin-bottom:18px}
+.by b{color:#fff}
+.wa{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--yel);color:#1b1d20;font-weight:700;text-decoration:none}
+.wa:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.seg{display:flex}.seg button{border-right-width:0}.seg button:last-child{border-right-width:1px}
+.hud button[aria-pressed=true].v{background:var(--yel);color:#1b1d20;border-color:var(--yel)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:14px;border-top:3px solid var(--ink)}
+.steps div{padding:12px 14px 4px 0}
+.steps b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--blue)}
+.steps h3{margin-top:6px}
+.steps p{font-size:15px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.end{background:#1b1d20;color:#fff}
+.end p{color:#c9cdd2}
+section.band{border-top:1px solid var(--line)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.head,.info,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.hint{display:none}.stage{height:58vh}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap"><div class="by"><span>For <b>Saurabh Jain, Decora Group</b></span><span>From <b>Aryan Jain</b> · December 2026</span></div><div class="head">
+  <div>
+    <h1>Your panel line, as a model for the exhibition table</h1>
+    <p class="lede">A first look, built only from the short video you sent. Turn it with a finger or the mouse, tap a station to go to it, and switch to the table view to see the finished exhibition piece.</p>
+  </div>
+  <div class="facts">
+    <div><b>≈ 1.7 m</b><span>long on the table (your 170 ft line)</span></div>
+    <div><b>1:30</b><span>scale</span></div>
+    <div><b>End Jan</b><span>ready for the exhibition</span></div>
+    <div><b>10</b><span>stages, each labelled</span></div>
+  </div>
+</div></div></header>
+
+<div class="stagewrap"><div class="stage" id="stage">
+  <div class="load" id="load">Loading the 3D model…</div>
+  <div class="tags" id="tags"></div>
+
+  <div class="hint">Drag to turn · scroll to zoom · right-drag to move</div>
+</div>
+  <div class="hud" role="toolbar" aria-label="View controls">
+    <span class="seg"><button id="vF" class="v" type="button" aria-pressed="true">Factory view</button><button id="vT" class="v" type="button" aria-pressed="false">Table view</button></span>
+    <button id="all" type="button">Whole line</button>
+    <button id="play" type="button" aria-pressed="true">Pause boards</button>
+    <button id="lbl" type="button" aria-pressed="true">Hide labels</button>
+  </div>
+</div>
+
+<main class="band"><div class="wrap">
+  <div class="strip" id="strip" role="toolbar" aria-label="Stations"></div>
+  <div class="info">
+    <div class="card y" id="detail"><h3>Whole line</h3><p>Boards enter on the left, get cleaned, coated twice and UV-cured, then are stacked on the right. Tap a station for details.</p></div>
+    <div class="card">
+      <h3>About this first look</h3>
+      <ul>
+        <li>Shapes, colours and order come from your video: white coaters, yellow gantries, the dust duct, the roller tables.</li>
+        <li>Sizes are estimates for now. Your layout drawing and one visit will make them exact.</li>
+        <li>Where a station says "to confirm", please tell us what it does.</li>
+      </ul>
+    </div>
+  </div>
+</div></main>
+
+<section class="band"><div class="wrap">
+  <h2>The exhibition piece</h2>
+  <div class="two">
+    <p>A visitor understands your whole process in a few seconds, without watching a video. The line sits on a dark base under a clear acrylic cover, about 1.7 m long, with every stage named on the base in front of it.</p>
+    <ul>
+      <li>Each machine is 3D printed and painted in your machine colours.</li>
+      <li>Boards shown at each stage, from raw board to finished panel.</li>
+      <li>Optional: a moving belt or small lights that follow a board down the line.</li>
+      <li>Built in sections, so it travels safely to every exhibition.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How we make it exact</h2>
+  <div class="steps">
+    <div><b>1</b><h3>Your drawing</h3><p>The line layout drawing from your machine supplier gives the true order and sizes.</p></div>
+    <div><b>2</b><h3>One visit</h3><p>Photos of each machine from all sides and a quick measurement walk.</p></div>
+    <div><b>3</b><h3>Digital model</h3><p>This page is updated to match your line. You approve it on your phone.</p></div>
+    <div><b>4</b><h3>Sample print</h3><p>One machine printed first, so you can check size, colour and finish.</p></div>
+    <div><b>5</b><h3>Final model</h3><p>Full line printed, painted, labelled and covered, before the end of January.</p></div>
+  </div>
+</div></section>
+
+<section class="band end"><div class="wrap two">
+  <div>
+    <h2>What we need from you</h2>
+    <ul>
+      <li>The layout drawing of the line, if the supplier gave one.</li>
+      <li>The correct order of machines, and what the red roll unit does.</li>
+      <li>Exhibition date and the size of the table at the stall.</li>
+      <li>A good time for one visit to the factory.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Next step</h2>
+    <p>Send the drawing or any corrections on WhatsApp, and we will update this model the same week.</p>
+    <p><a class="wa" href="https://wa.me/919818529954">WhatsApp Aryan Jain</a></p>
+    <p>+91 98185 29954 · call or WhatsApp</p>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const DATA = {"stations": [{"name": "Panel infeed stack", "x0": 0, "x1": 2.7, "what": "Raw boards (MDF / particle board) waiting to enter the line.", "seen": "From your video, 0:14-0:20"}, {"name": "Gantry loader", "x0": 2.9, "x1": 7.1, "what": "Yellow gantry lifts one board at a time with suction cups and lays it on the rollers.", "seen": "From your video, 0:26-0:34"}, {"name": "Dust brush & cleaner", "x0": 7.4, "x1": 9.8, "what": "Brushes and air knives clean dust off the board before coating.", "seen": "From your video, 0:00-0:06"}, {"name": "Roller coater 1", "x0": 10.2, "x1": 12.799999999999999, "what": "Roller coater: rollers lay lacquer/glue on the panel; handwheels set roller gap.", "seen": "From your video, 0:00-0:10"}, {"name": "UV curing tunnel 1", "x0": 13.2, "x1": 18.4, "what": "Curing tunnel: UV / IR lamps harden the coat in seconds.", "seen": "From your video, 0:06-0:14 (lamp details to confirm)"}, {"name": "Roller coater 2", "x0": 18.8, "x1": 21.400000000000002, "what": "Roller coater: rollers lay lacquer/glue on the panel; handwheels set roller gap.", "seen": "From your video, 0:00-0:10"}, {"name": "UV curing tunnel 2", "x0": 21.8, "x1": 25.400000000000002, "what": "Curing tunnel: UV / IR lamps harden the coat in seconds.", "seen": "From your video, 0:06-0:14 (lamp details to confirm)"}, {"name": "Film / protection roll unit", "x0": 25.8, "x1": 28.6, "what": "Roll of protective or decor film pressed onto the finished face.", "seen": "Roll seen in your video at 0:30. Its exact job is to confirm with you"}, {"name": "Gantry unloader", "x0": 30.4, "x1": 34.6, "what": "Second gantry lifts finished panels off the line and stacks them.", "seen": "Not in the video. Shown as a guess, to confirm with you"}, {"name": "Finished panel stack", "x0": 34.8, "x1": 37.5, "what": "Coated panels ready for inspection and packing.", "seen": "From your video, 0:14-0:20"}], "items": [{"t": "b", "p": [0.1, 0, -0.65], "s": [2.5, 0.14, 1.3], "c": "#c79c63", "st": 0}, {"t": "b", "p": [0.13, 0.14, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 0}, {"t": "b", "p": [0.13, 0.2, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 0}, {"t": "b", "p": [0.13, 0.26, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 0}, {"t": "b", "p": [0.13, 0.32, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 0}, {"t": "b", "p": [0.13, 0.38, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 0}, {"t": "b", "p": [0.13, 0.44, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 0}, {"t": "b", "p": [2.9, 0.81, -0.86], "s": [4.2, 0.08, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [2.9, 0.81, 0.8], "s": [4.2, 0.08, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [2.9499999999999997, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [2.9499999999999997, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [4.306666666666667, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [4.306666666666667, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [5.663333333333333, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [5.663333333333333, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [7.02, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "b", "p": [7.02, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 1}, {"t": "c", "a": "z", "p": [3.02, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [3.3, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [3.58, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [3.8600000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [4.140000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [4.420000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [4.700000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [4.980000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [5.260000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [5.540000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [5.820000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [6.100000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [6.380000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [6.660000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "c", "a": "z", "p": [6.940000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 1}, {"t": "b", "p": [4.6, 0, -1.15], "s": [0.16, 2.7, 0.14], "c": "#f0bf00", "st": 1}, {"t": "b", "p": [4.6, 0, 1.05], "s": [0.16, 2.7, 0.14], "c": "#f0bf00", "st": 1}, {"t": "b", "p": [4.5, 2.6, -1.15], "s": [0.36, 0.2, 2.34], "c": "#f0bf00", "st": 1}, {"t": "b", "p": [4.62, 1.1, -0.12], "s": [0.13, 1.9, 0.2], "c": "#f0bf00", "st": 1}, {"t": "b", "p": [4.52, 2.8, -0.2], "s": [0.34, 0.3, 0.36], "c": "#1f4fa8", "st": 1}, {"t": "b", "p": [4.1, 1.02, -0.6], "s": [1.2, 0.06, 1.2], "c": "#8d939a", "st": 1}, {"t": "b", "p": [3.1, 0, -1.9], "s": [0.8, 1.9, 0.55], "c": "#e8e7e2", "st": 1}, {"t": "c", "a": "y", "p": [3.5, 1.95, -1.63], "r": 0.06, "l": 0.1, "c": "#33b864", "st": 1}, {"t": "b", "p": [7.4, 0, -0.95], "s": [2.4, 1.35, 1.9], "c": "#e8e7e2", "st": 2}, {"t": "c", "a": "y", "p": [8.6, 1.35, 0.1], "r": 0.32, "l": 1.25, "c": "#26282b", "st": 2}, {"t": "c", "a": "z", "p": [8.0, 0.92, 0], "r": 0.12, "l": 1.6, "c": "#55595e", "st": 2}, {"t": "b", "p": [7.6, 1.1, -0.97], "s": [0.7, 0.12, 0.02], "c": "#1f4fa8", "st": 2}, {"t": "b", "p": [10.2, 0, -0.95], "s": [2.6, 1.05, 1.9], "c": "#e8e7e2", "st": 3}, {"t": "b", "p": [10.5, 1.05, -0.9], "s": [2.0, 0.45, 1.8], "c": "#e8e7e2", "st": 3}, {"t": "c", "a": "z", "p": [11.0, 1.05, 0], "r": 0.16, "l": 1.7, "c": "#8d939a", "st": 3}, {"t": "c", "a": "z", "p": [11.7, 1.05, 0], "r": 0.16, "l": 1.7, "c": "#8d939a", "st": 3}, {"t": "c", "a": "z", "p": [10.7, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 3}, {"t": "c", "a": "z", "p": [11.5, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 3}, {"t": "c", "a": "z", "p": [12.299999999999999, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 3}, {"t": "b", "p": [11.799999999999999, 1.3, -0.92], "s": [0.6, 0.12, 0.02], "c": "#1f4fa8", "st": 3}, {"t": "b", "p": [13.2, 0, -0.95], "s": [5.2, 1.25, 1.9], "c": "#e8e7e2", "st": 4}, {"t": "b", "p": [13.399999999999999, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 4}, {"t": "b", "p": [14.599999999999998, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 4}, {"t": "b", "p": [15.799999999999999, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 4}, {"t": "b", "p": [17.0, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 4}, {"t": "c", "a": "y", "p": [17.799999999999997, 1.25, 0.4], "r": 0.22, "l": 1.2, "c": "#26282b", "st": 4}, {"t": "b", "p": [13.6, 1.0, -0.97], "s": [0.8, 0.12, 0.02], "c": "#1f4fa8", "st": 4}, {"t": "b", "p": [18.8, 0, -0.95], "s": [2.6, 1.05, 1.9], "c": "#e8e7e2", "st": 5}, {"t": "b", "p": [19.1, 1.05, -0.9], "s": [2.0, 0.45, 1.8], "c": "#e8e7e2", "st": 5}, {"t": "c", "a": "z", "p": [19.6, 1.05, 0], "r": 0.16, "l": 1.7, "c": "#8d939a", "st": 5}, {"t": "c", "a": "z", "p": [20.3, 1.05, 0], "r": 0.16, "l": 1.7, "c": "#8d939a", "st": 5}, {"t": "c", "a": "z", "p": [19.3, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 5}, {"t": "c", "a": "z", "p": [20.1, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 5}, {"t": "c", "a": "z", "p": [20.900000000000002, 0.7, -0.99], "r": 0.13, "l": 0.04, "c": "#26282b", "st": 5}, {"t": "b", "p": [20.400000000000002, 1.3, -0.92], "s": [0.6, 0.12, 0.02], "c": "#1f4fa8", "st": 5}, {"t": "b", "p": [21.8, 0, -0.95], "s": [3.6, 1.25, 1.9], "c": "#e8e7e2", "st": 6}, {"t": "b", "p": [22.0, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 6}, {"t": "b", "p": [23.2, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 6}, {"t": "b", "p": [24.4, 1.25, -0.7], "s": [0.9, 0.18, 1.4], "c": "#8d939a", "st": 6}, {"t": "c", "a": "y", "p": [24.8, 1.25, 0.4], "r": 0.22, "l": 1.2, "c": "#26282b", "st": 6}, {"t": "b", "p": [22.2, 1.0, -0.97], "s": [0.8, 0.12, 0.02], "c": "#1f4fa8", "st": 6}, {"t": "b", "p": [25.8, 0.81, -0.86], "s": [2.8, 0.08, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [25.8, 0.81, 0.8], "s": [2.8, 0.08, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [25.85, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [25.85, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [27.185000000000002, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [27.185000000000002, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.520000000000003, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.520000000000003, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "c", "a": "z", "p": [25.92, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [26.200000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [26.480000000000004, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [26.760000000000005, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [27.040000000000006, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [27.320000000000007, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [27.60000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [27.88000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [28.16000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [28.440000000000012, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "b", "p": [26.9, 0, -1.0], "s": [0.14, 1.75, 0.12], "c": "#e8e7e2", "st": 7}, {"t": "b", "p": [26.9, 0, 0.9], "s": [0.14, 1.75, 0.12], "c": "#e8e7e2", "st": 7}, {"t": "c", "a": "z", "p": [27.0, 1.45, 0], "r": 0.24, "l": 1.8, "c": "#c23b32", "st": 7}, {"t": "c", "a": "z", "p": [27.0, 1.45, 0], "r": 0.12, "l": 1.95, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [27.0, 1.02, 0], "r": 0.09, "l": 1.7, "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.6, 0.81, -0.86], "s": [1.8, 0.08, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.6, 0.81, 0.8], "s": [1.8, 0.08, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.650000000000002, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [28.650000000000002, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [30.32, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "b", "p": [30.32, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 7}, {"t": "c", "a": "z", "p": [28.720000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [29.000000000000004, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [29.280000000000005, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [29.560000000000006, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [29.840000000000007, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "c", "a": "z", "p": [30.120000000000008, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 7}, {"t": "b", "p": [30.4, 0.81, -0.86], "s": [4.2, 0.08, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [30.4, 0.81, 0.8], "s": [4.2, 0.08, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [30.45, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [30.45, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [31.806666666666665, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [31.806666666666665, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [33.163333333333334, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [33.163333333333334, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [34.519999999999996, 0, -0.86], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "b", "p": [34.519999999999996, 0, 0.8], "s": [0.08, 0.81, 0.06], "c": "#8d939a", "st": 8}, {"t": "c", "a": "z", "p": [30.52, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [30.8, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [31.080000000000002, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [31.360000000000003, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [31.640000000000004, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [31.920000000000005, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [32.2, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [32.480000000000004, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [32.760000000000005, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [33.040000000000006, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [33.32000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [33.60000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [33.88000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [34.16000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "c", "a": "z", "p": [34.44000000000001, 0.88, 0], "r": 0.035, "l": 1.62, "c": "#b9bec3", "st": 8}, {"t": "b", "p": [32.1, 0, -1.15], "s": [0.16, 2.7, 0.14], "c": "#f0bf00", "st": 8}, {"t": "b", "p": [32.1, 0, 1.05], "s": [0.16, 2.7, 0.14], "c": "#f0bf00", "st": 8}, {"t": "b", "p": [32.0, 2.6, -1.15], "s": [0.36, 0.2, 2.34], "c": "#f0bf00", "st": 8}, {"t": "b", "p": [32.12, 1.1, -0.12], "s": [0.13, 1.9, 0.2], "c": "#f0bf00", "st": 8}, {"t": "b", "p": [32.019999999999996, 2.8, -0.2], "s": [0.34, 0.3, 0.36], "c": "#1f4fa8", "st": 8}, {"t": "b", "p": [31.599999999999998, 1.02, -0.6], "s": [1.2, 0.06, 1.2], "c": "#8d939a", "st": 8}, {"t": "b", "p": [30.599999999999998, 0, -1.9], "s": [0.8, 1.9, 0.55], "c": "#e8e7e2", "st": 8}, {"t": "c", "a": "y", "p": [30.999999999999996, 1.95, -1.63], "r": 0.06, "l": 0.1, "c": "#33b864", "st": 8}, {"t": "b", "p": [34.9, 0, -0.65], "s": [2.5, 0.14, 1.3], "c": "#c79c63", "st": 9}, {"t": "b", "p": [34.93, 0.14, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 9}, {"t": "b", "p": [34.93, 0.2, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 9}, {"t": "b", "p": [34.93, 0.26, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 9}, {"t": "b", "p": [34.93, 0.32, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 9}, {"t": "b", "p": [34.93, 0.38, -0.61], "s": [2.44, 0.05, 1.22], "c": "#d9b27a", "st": 9}, {"t": "b", "p": [34.93, 0.44, -0.61], "s": [2.44, 0.05, 1.22], "c": "#c79c63", "st": 9}], "length": 37.5};
+const stage = document.getElementById('stage'), tagsEl = document.getElementById('tags');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!window.THREE) { document.getElementById('load').textContent = '3D library did not load. Check the connection and reload.'; }
+else {
+document.getElementById('load').remove();
+const L = DATA.length, cx = L / 2;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+stage.prepend(renderer.domElement);
+const bgc = () => renderer.setClearColor(new THREE.Color(getComputedStyle(stage.parentElement).backgroundColor));
+bgc(); new MutationObserver(bgc).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', bgc);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.48; ctl.minDistance = 3; ctl.maxDistance = 90;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6e72, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(cx - 10, 30, 18); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 14, bottom: -14, far: 80 });
+sun.target.position.set(cx, 0, 0); scene.add(sun, sun.target);
+
+const floorBits = [];
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(L + 12, 12), new THREE.MeshStandardMaterial({ color: 0x9a9b98, roughness: 0.95 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(cx, 0, 0); floor.receiveShadow = true; scene.add(floor); floorBits.push(floor);
+for (const z of [-2.6, 2.4]) {
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(L + 2, 0.1), new THREE.MeshBasicMaterial({ color: 0xf0bf00 }));
+  s.rotation.x = -Math.PI / 2; s.position.set(cx, 0.005, z); scene.add(s); floorBits.push(s);
+}
+const mats = {}, mat = c => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.08 }));
+for (const it of DATA.items) {
+  let m;
+  if (it.t === 'b') {
+    m = new THREE.Mesh(new THREE.BoxGeometry(...it.s), mat(it.c));
+    m.position.set(it.p[0] + it.s[0] / 2, it.p[1] + it.s[1] / 2, it.p[2] + it.s[2] / 2);
+  } else {
+    m = new THREE.Mesh(new THREE.CylinderGeometry(it.r, it.r, it.l, 20), mat(it.c));
+    m.position.set(...it.p);
+    if (it.a === 'z') m.rotation.x = Math.PI / 2;
+    if (it.a === 'y') m.position.y += it.l / 2;
+    if (it.a === 'x') m.rotation.z = Math.PI / 2;
+  }
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+// a person for scale
+const person = new THREE.Group();
+const pm = mat('#3b5f8f'), sk = mat('#c99a76');
+const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.9, 12), mat('#2b2f36')); legs.position.y = 0.45;
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 12), pm); body.position.y = 1.21;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), sk); head.position.y = 1.65;
+person.add(legs, body, head); person.traverse(o => o.castShadow = true);
+person.position.set(5.2, 0, 1.9); scene.add(person);
+// exhibition table view: base, front plate, acrylic cover
+const table = new THREE.Group(); table.visible = false; scene.add(table);
+const zMin = -2.4, zMax = 2.2, pad = 0.9, X0 = -pad, X1 = L + pad;
+const base = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0, 0.9, zMax - zMin + 0.6), mat('#24272b'));
+base.position.set(cx, -0.45, (zMin + zMax) / 2); base.receiveShadow = true; table.add(base);
+const top = new THREE.Mesh(new THREE.BoxGeometry(X1 - X0 - 0.2, 0.02, zMax - zMin + 0.4), mat('#5d6166'));
+top.position.set(cx, 0.01, (zMin + zMax) / 2); top.receiveShadow = true; table.add(top);
+const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 96;
+const g = cv.getContext('2d'); g.fillStyle = '#1b1d20'; g.fillRect(0, 0, 2048, 96);
+g.fillStyle = '#f0bf00'; g.fillRect(0, 0, 2048, 6); g.fillStyle = '#ffffff'; g.font = '600 40px Barlow, sans-serif'; g.textBaseline = 'middle';
+DATA.stations.forEach((s, i) => { const x = ((s.x0 + s.x1) / 2 - X0) / (X1 - X0) * 2048; const t = `${i + 1}`; g.textAlign = 'center'; g.fillText(t, x, 52); });
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, (X1 - X0) * 96 / 2048), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+plate.position.set(cx, -0.45, zMax + 0.31); table.add(plate);
+const H = 4.4, coverGeo = new THREE.BoxGeometry(X1 - X0 - 0.3, H, zMax - zMin + 0.3);
+const cover = new THREE.Mesh(coverGeo, new THREE.MeshStandardMaterial({ color: 0xdfefff, transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false }));
+cover.position.set(cx, H / 2, (zMin + zMax) / 2); table.add(cover);
+const edges = new THREE.LineSegments(new THREE.EdgesGeometry(coverGeo), new THREE.LineBasicMaterial({ color: 0xbcd3e8 }));
+edges.position.copy(cover.position); table.add(edges);
+const stripes = [];
+// boards travelling through the line
+const boardGeo = new THREE.BoxGeometry(2.0, 0.04, 1.22), boards = [];
+for (let i = 0; i < 7; i++) {
+  const b = new THREE.Mesh(boardGeo, mat('#d4ad74')); b.castShadow = true;
+  b.userData.x = 3 + i * 5; scene.add(b); boards.push(b);
+}
+const placeBoards = () => boards.forEach(b => b.position.set(b.userData.x, 0.94, -0.05));
+placeBoards();
+
+// labels and station strip
+const st = DATA.stations;
+const tags = st.map((s, i) => {
+  const d = document.createElement('div'); d.className = 'tag'; d.textContent = s.name; tagsEl.append(d);
+  return { el: d, pos: new THREE.Vector3((s.x0 + s.x1) / 2, [2.9, 3.5, 4.1][i % 3], 0) };
+});
+const strip = document.getElementById('strip'), detail = document.getElementById('detail');
+strip.innerHTML = st.map((s, i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="false"><i>${i + 1}</i>${s.name}</button>`).join('');
+let target = null, sel = -1;
+const fly = (pos, look) => { target = { pos, look }; };
+function fitPos(look, span, dir) {
+  const vf = cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+  const d = Math.max(span / 2 / Math.tan(hf / 2), 4 / Math.tan(vf / 2)) * 1.05;
+  return look.clone().add(dir.clone().normalize().multiplyScalar(d));
+}
+const HOME_DIR = new THREE.Vector3(-0.12, 0.55, 0.85), TABLE_DIR = new THREE.Vector3(-0.12, 0.32, 0.95);
+const home = () => fly(fitPos(new THREE.Vector3(cx, 0.6, 0), L + 3, table.visible ? TABLE_DIR : HOME_DIR), new THREE.Vector3(cx, table.visible ? 0.2 : 0.6, 0));
+function pick(i) {
+  sel = i;
+  strip.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+  tags.forEach((t, j) => t.el.classList.toggle('on', j === i));
+  if (i < 0) {
+    detail.innerHTML = '<h3>Whole line</h3><p>Boards enter on the left, get cleaned, coated twice and UV-cured, then are stacked on the right. Tap a station for details.</p>';
+    return home();
+  }
+  const s = st[i], mx = (s.x0 + s.x1) / 2;
+  detail.innerHTML = '';
+  const h = document.createElement('h3'); h.textContent = `${i + 1}. ${s.name}`;
+  const p = document.createElement('p'); p.textContent = s.what;
+  const q = document.createElement('p'); q.className = 'seen'; q.textContent = s.seen;
+  detail.append(h, p, q);
+  fly(new THREE.Vector3(mx - 2.5, 3.6, 7.5), new THREE.Vector3(mx, 1, 0));
+}
+strip.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) pick(+b.dataset.i); });
+strip.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const n = Math.max(0, Math.min(st.length - 1, sel + (e.key === 'ArrowRight' ? 1 : -1)));
+  pick(n); strip.querySelector(`[data-i="${n}"]`).focus(); e.preventDefault();
+});
+document.getElementById('all').onclick = () => pick(-1);
+const vF = document.getElementById('vF'), vT = document.getElementById('vT');
+function view(t) {
+  table.visible = t; person.visible = !t; floorBits.forEach(o => o.visible = !t);
+  vF.setAttribute('aria-pressed', String(!t)); vT.setAttribute('aria-pressed', String(t));
+  pick(-1);
+}
+vF.onclick = () => view(false); vT.onclick = () => view(true);
+let playing = !reduce;
+const playBtn = document.getElementById('play');
+const setPlay = v => { playing = v; playBtn.textContent = v ? 'Pause boards' : 'Run boards'; playBtn.setAttribute('aria-pressed', String(v)); };
+setPlay(playing); playBtn.onclick = () => setPlay(!playing);
+let showTags = true;
+document.getElementById('lbl').onclick = e => { showTags = !showTags; tagsEl.style.display = showTags ? '' : 'none'; e.currentTarget.textContent = showTags ? 'Hide labels' : 'Show labels'; };
+ctl.addEventListener('start', () => { target = null; });
+
+ctl.target.set(cx, 0.6, 0);
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+let fitted = false;
+const ro = new ResizeObserver(() => { resize(); if (!fitted) { cam.position.copy(fitPos(new THREE.Vector3(cx, 0.6, 0), L + 3, HOME_DIR)); fitted = true; } }); ro.observe(stage); resize();
+const v = new THREE.Vector3(); let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) { boards.forEach(b => { b.userData.x += dt * 1.6; if (b.userData.x > L - 1.5) b.userData.x = 2; }); placeBoards(); }
+  if (target) {
+    const k = reduce ? 1 : 1 - Math.pow(0.002, dt);
+    cam.position.lerp(target.pos, k); ctl.target.lerp(target.look, k);
+    if (cam.position.distanceTo(target.pos) < 0.05) target = null;
+  }
+  ctl.update(); renderer.render(scene, cam);
+  if (showTags) {
+    const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720;
+    for (const t of tags) {
+      v.copy(t.pos).project(cam);
+      const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      t.el.style.display = vis ? '' : 'none';
+      const j = tags.indexOf(t), txt = narrow && j !== sel ? String(j + 1) : (narrow ? `${j + 1}. ` : '') + st[j].name;
+      if (t.el.textContent !== txt) { t.el.textContent = txt; t.el.classList.toggle('num', txt.length < 3); }
+      if (vis) t.el.style.left = ((v.x + 1) / 2 * w) + 'px', t.el.style.top = ((1 - v.y) / 2 * h) + 'px';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
